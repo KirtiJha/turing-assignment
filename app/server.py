@@ -34,9 +34,14 @@ _graph = None
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     global _graph
-    _graph = await get_graph()
+    from app.graph.workflow import close_checkpointer
+
+    _graph = get_graph()
     logger.info("Graph ready")
     yield
+    # Graceful shutdown – release MongoDB connections
+    close_checkpointer()
+    logger.info("Shutdown complete")
 
 
 app = FastAPI(
@@ -73,7 +78,7 @@ class ResumeRequest(BaseModel):
 
     user_id: str = Field(description="Unique identifier for the logged‑in user")
     clarification: str = Field(description="User's clarification response")
-    thread_id: Optional[str] = Field(default=None)
+    thread_id: str = Field(description="Thread ID of the interrupted conversation")
 
 
 class HealthResponse(BaseModel):
@@ -85,10 +90,19 @@ class HealthResponse(BaseModel):
 # ═══════════════════════════════════════════════════════════════════════════════
 
 
-def _thread_config(user_id: str, thread_id: Optional[str] = None) -> dict:
-    """Build LangGraph ``config`` with a deterministic thread id per user."""
-    tid = thread_id or user_id
-    return {"configurable": {"thread_id": tid}}
+def _make_thread_id(user_id: str) -> str:
+    """Generate a unique thread id: ``{user_id}_{uuid8}``."""
+    return f"{user_id}_{uuid.uuid4().hex[:8]}"
+
+
+def _thread_config(user_id: str, thread_id: Optional[str] = None) -> tuple[dict, str]:
+    """Build LangGraph ``config`` with a unique thread id.
+
+    Returns ``(config_dict, resolved_thread_id)`` so callers can relay
+    the thread id back to the client.
+    """
+    tid = thread_id or _make_thread_id(user_id)
+    return {"configurable": {"thread_id": tid}}, tid
 
 
 def _serialize_event(event: dict[str, Any]) -> str:
@@ -100,7 +114,7 @@ def _serialize_event(event: dict[str, Any]) -> str:
 
 
 async def _stream_graph(
-    input_data: dict[str, Any],
+    input_data: dict[str, Any] | None,
     config: dict,
     *,
     resume_value: Any = None,
@@ -177,13 +191,31 @@ async def health_check():
 @app.post("/chat")
 async def chat(request: ChatRequest):
     """Start or continue a conversation – streamed via SSE."""
-    config = _thread_config(request.user_id, request.thread_id)
+    config, thread_id = _thread_config(request.user_id, request.thread_id)
+    # Reset per-turn state so previous query's scores don't leak
     input_data = {
         "messages": [HumanMessage(content=request.message)],
         "user_query": request.message,
+        "clarity_status": "pending",
+        "research_findings": "",
+        "confidence_score": 0.0,
+        "validation_result": "pending",
+        "validation_attempts": 0,
+        "final_response": "",
+        "clarification_question": "",
     }
+
+    async def _stream_with_thread_id():
+        # Emit thread_id as the first event so the client can track it
+        yield {
+            "event": "thread",
+            "data": json.dumps({"thread_id": thread_id}),
+        }
+        async for event in _stream_graph(input_data, config):
+            yield event
+
     return EventSourceResponse(
-        _stream_graph(input_data, config),
+        _stream_with_thread_id(),
         media_type="text/event-stream",
     )
 
@@ -191,7 +223,7 @@ async def chat(request: ChatRequest):
 @app.post("/chat/resume")
 async def resume_chat(request: ResumeRequest):
     """Resume graph execution after a human‑in‑the‑loop interrupt."""
-    config = _thread_config(request.user_id, request.thread_id)
+    config, _tid = _thread_config(request.user_id, request.thread_id)
 
     # Verify the graph is actually paused
     snapshot = await _graph.aget_state(config)
@@ -202,7 +234,7 @@ async def resume_chat(request: ResumeRequest):
         )
 
     return EventSourceResponse(
-        _stream_graph({}, config, resume_value=request.clarification),
+        _stream_graph(None, config, resume_value=request.clarification),
         media_type="text/event-stream",
     )
 
@@ -210,7 +242,7 @@ async def resume_chat(request: ResumeRequest):
 @app.get("/history/{user_id}")
 async def get_history(user_id: str, thread_id: Optional[str] = None):
     """Retrieve conversation history for a user / thread."""
-    config = _thread_config(user_id, thread_id)
+    config, _tid = _thread_config(user_id, thread_id)
     snapshot = await _graph.aget_state(config)
     if not snapshot.values:
         return {"messages": []}
@@ -226,8 +258,17 @@ async def get_history(user_id: str, thread_id: Optional[str] = None):
     return {"messages": messages}
 
 
+@app.get("/threads/{user_id}")
+async def get_threads(user_id: str):
+    """List all conversation threads for a user."""
+    from app.graph.workflow import list_threads
+
+    threads = list_threads(user_id)
+    return {"threads": threads, "user_id": user_id}
+
+
 @app.post("/thread/new")
 async def new_thread(user_id: str):
     """Create a new conversation thread for a user."""
-    thread_id = f"{user_id}_{uuid.uuid4().hex[:8]}"
+    thread_id = _make_thread_id(user_id)
     return {"thread_id": thread_id, "user_id": user_id}

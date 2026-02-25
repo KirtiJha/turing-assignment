@@ -9,22 +9,16 @@ import logging
 from typing import Literal
 
 from langchain_core.messages import AIMessage, SystemMessage
-from langchain_groq import ChatGroq
+from langchain_core.runnables import RunnableConfig
 from langgraph.types import Command
 
-from app.config import GROQ_API_KEY, GROQ_MODEL_NAME
+from app.llm import get_structured_llm, trim_history
 from app.models.state import AgentState, SynthesisOutput
 
 logger = logging.getLogger(__name__)
 
-# ── LLM ──────────────────────────────────────────────────────────────────────
-_llm = ChatGroq(
-    model=GROQ_MODEL_NAME,
-    api_key=GROQ_API_KEY,
-    temperature=0.3,
-)
-
-_structured_llm = _llm.with_structured_output(SynthesisOutput)
+# ── LLM with structured output ───────────────────────────────────────────────
+_structured_llm = get_structured_llm(SynthesisOutput, temperature=0.3)
 
 SYSTEM_PROMPT = """\
 You are the Synthesis Agent. Create a well‑structured, user‑friendly summary
@@ -39,19 +33,24 @@ Guidelines:
 6. Maintain context from the full conversation history.
 7. End with a brief note inviting follow‑up questions.
 
-Respond with the structured output only.
+Respond with valid JSON matching this schema:
+{{
+  "summary": "<coherent user-friendly summary>",
+  "key_points": ["<takeaway 1>", "<takeaway 2>", ...]
+}}
 """
 
 
 async def synthesis_node(
     state: AgentState,
+    config: RunnableConfig,
 ) -> Command[Literal["__end__"]]:
     """Synthesise research into a final response and terminate the graph."""
 
     prompt_messages = [SystemMessage(content=SYSTEM_PROMPT)]
 
-    # Inject full conversation history for multi‑turn context
-    for msg in state.messages:
+    # Inject trimmed conversation history for multi‑turn context
+    for msg in trim_history(state.messages):
         prompt_messages.append(msg)
 
     prompt_messages.append(
@@ -64,7 +63,8 @@ async def synthesis_node(
         )
     )
 
-    result: SynthesisOutput = await _structured_llm.ainvoke(prompt_messages)
+    # Config propagates callbacks / tracing
+    result: SynthesisOutput = await _structured_llm.ainvoke(prompt_messages, config=config)
     logger.info("Synthesis complete (%d key points)", len(result.key_points))
 
     # Format the final answer

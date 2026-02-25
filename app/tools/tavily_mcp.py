@@ -25,10 +25,17 @@ logger = logging.getLogger(__name__)
 
 @asynccontextmanager
 async def _get_session() -> AsyncIterator[ClientSession]:
-    """Open a short‑lived MCP session to the remote Tavily server."""
+    """Open a short‑lived MCP session to the remote Tavily server.
+
+    Auth uses the ``tavilyApiKey`` query parameter as documented at
+    https://docs.tavily.com.  A Bearer header is sent as a fallback.
+    """
+    # Primary auth: API key in the URL query string (per Tavily docs)
+    separator = "&" if "?" in TAVILY_MCP_URL else "?"
+    url_with_key = f"{TAVILY_MCP_URL}{separator}tavilyApiKey={TAVILY_API_KEY}"
     headers = {"Authorization": f"Bearer {TAVILY_API_KEY}"}
     async with streamablehttp_client(
-        url=TAVILY_MCP_URL,
+        url=url_with_key,
         headers=headers,
     ) as (read_stream, write_stream, _):
         async with ClientSession(read_stream, write_stream) as session:
@@ -39,13 +46,19 @@ async def _get_session() -> AsyncIterator[ClientSession]:
 async def _discover_search_tool(session: ClientSession) -> str:
     """Return the name of the first search‑related tool exposed by the server."""
     tools_result = await session.list_tools()
-    for tool in tools_result.tools:
-        if "search" in tool.name.lower():
-            return tool.name
-    # Fallback names to try
+    tool_names = [tool.name for tool in tools_result.tools]
+    # Prefer a tool whose name contains "search"
+    for name in tool_names:
+        if "search" in name.lower():
+            return name
+    # Fallback: try well-known names that may exist on the server
     for fallback in ("tavily_search", "search", "web_search"):
-        return fallback
-    raise RuntimeError("No search tool found on the Tavily MCP server")
+        if fallback in tool_names:
+            return fallback
+    # Last resort – use the first available tool
+    if tool_names:
+        return tool_names[0]
+    raise RuntimeError("No tools found on the Tavily MCP server")
 
 
 # ═══════════════════════════════════════════════════════════════════════════════

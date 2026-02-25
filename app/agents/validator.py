@@ -10,24 +10,18 @@ import logging
 from typing import Literal
 
 from langchain_core.messages import AIMessage, SystemMessage
-from langchain_groq import ChatGroq
+from langchain_core.runnables import RunnableConfig
 from langgraph.types import Command
 
-from app.config import GROQ_API_KEY, GROQ_MODEL_NAME
+from app.llm import get_structured_llm
 from app.models.state import AgentState, ValidationOutput
 
 logger = logging.getLogger(__name__)
 
 MAX_VALIDATION_ATTEMPTS = 3
 
-# ── LLM ──────────────────────────────────────────────────────────────────────
-_llm = ChatGroq(
-    model=GROQ_MODEL_NAME,
-    api_key=GROQ_API_KEY,
-    temperature=0,
-)
-
-_structured_llm = _llm.with_structured_output(ValidationOutput)
+# ── LLM with structured output ───────────────────────────────────────────────
+_structured_llm = get_structured_llm(ValidationOutput)
 
 SYSTEM_PROMPT = """\
 You are the Validator Agent. Your task is to review the research findings and
@@ -42,12 +36,18 @@ Assessment criteria:
 If insufficient, provide specific suggestions on what additional information
 the Research Agent should look for.
 
-Respond with the structured output only.
+Respond with valid JSON matching this schema:
+{{
+  "validation_result": "sufficient" | "insufficient",
+  "reason": "<explanation>",
+  "suggestions": "<what to research next, or null>"
+}}
 """
 
 
 async def validator_node(
     state: AgentState,
+    config: RunnableConfig,
 ) -> Command[Literal["research_agent", "synthesis_agent"]]:
     """Validate research quality and decide whether to loop or proceed."""
 
@@ -67,8 +67,8 @@ async def validator_node(
         )
     )
 
-    # ── Structured LLM call ──────────────────────────────────────────────
-    result: ValidationOutput = await _structured_llm.ainvoke(prompt_messages)
+    # ── Structured LLM call (config propagates callbacks / tracing) ────
+    result: ValidationOutput = await _structured_llm.ainvoke(prompt_messages, config=config)
     logger.info(
         "Validation attempt=%d  result=%s",
         attempts,

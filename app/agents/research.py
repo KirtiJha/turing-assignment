@@ -10,23 +10,17 @@ import logging
 from typing import Literal
 
 from langchain_core.messages import AIMessage, SystemMessage
-from langchain_groq import ChatGroq
+from langchain_core.runnables import RunnableConfig
 from langgraph.types import Command
 
-from app.config import GROQ_API_KEY, GROQ_MODEL_NAME
+from app.llm import get_structured_llm, trim_history
 from app.models.state import AgentState, ResearchOutput
 from app.tools.tavily_mcp import tavily_search
 
 logger = logging.getLogger(__name__)
 
-# ── LLM ──────────────────────────────────────────────────────────────────────
-_llm = ChatGroq(
-    model=GROQ_MODEL_NAME,
-    api_key=GROQ_API_KEY,
-    temperature=0,
-)
-
-_structured_llm = _llm.with_structured_output(ResearchOutput)
+# ── LLM with structured output ───────────────────────────────────────────────
+_structured_llm = get_structured_llm(ResearchOutput)
 
 SYSTEM_PROMPT = """\
 You are the Research Agent. Given the user query and any web search results,
@@ -43,12 +37,18 @@ Guidelines:
 4. If previous research exists (from a re‑search loop), integrate and improve
    upon it—do NOT discard prior findings.
 
-Respond with the structured output only.
+Respond with valid JSON matching this schema:
+{{
+  "findings": "<detailed research findings>",
+  "confidence_score": <0‑10>,
+  "sources": ["<url or reference>", ...]
+}}
 """
 
 
 async def research_node(
     state: AgentState,
+    config: RunnableConfig,
 ) -> Command[Literal["validator_agent", "synthesis_agent"]]:
     """Search for information and produce research findings."""
 
@@ -62,8 +62,8 @@ async def research_node(
 
     # ── Build LLM prompt ─────────────────────────────────────────────────
     prompt_messages = [SystemMessage(content=SYSTEM_PROMPT)]
-    # Include conversation history for multi‑turn context
-    for msg in state.messages:
+    # Include trimmed conversation history for multi‑turn context
+    for msg in trim_history(state.messages):
         prompt_messages.append(msg)
 
     # Add search results as a system message
@@ -76,8 +76,8 @@ async def research_node(
         SystemMessage(content="\n\n".join(context_parts))
     )
 
-    # ── Structured LLM call ──────────────────────────────────────────────
-    result: ResearchOutput = await _structured_llm.ainvoke(prompt_messages)
+    # ── Structured LLM call (config propagates callbacks / tracing) ────
+    result: ResearchOutput = await _structured_llm.ainvoke(prompt_messages, config=config)
     logger.info(
         "Research confidence=%.1f  sources=%d",
         result.confidence_score,

@@ -19,9 +19,12 @@ MONGODB_DB_NAME: str = os.getenv("MONGODB_DB_NAME", "multi_agent_db")
 TAVILY_API_KEY: str = os.getenv("TAVILY_API_KEY", "")
 TAVILY_MCP_URL: str = os.getenv(
     "TAVILY_MCP_URL",
-    "https://mcp.tavily.com/tavily-search/mcp",
+    "https://mcp.tavily.com/mcp/",
 )
 
 # ── Server ────────────────────────────────────────────────────────────────────
 HOST: str = os.getenv("HOST", "0.0.0.0")
 PORT: int = int(os.getenv("PORT", "8000"))
+
+# ── Logging ───────────────────────────────────────────────────────────────────
+LOG_LEVEL: str = os.getenv("LOG_LEVEL", "WARNING").upper()

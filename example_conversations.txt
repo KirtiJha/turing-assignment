@@ -1,0 +1,179 @@
+((venv) ) Kirtis-MacBook-Pro-2:turing-assignment kirtijha$ python run_cli.py --api
+Starting embedded server…
+╭──────────────────────────────────────────╮
+│ Multi‑Agent Company Research System      │
+│ Powered by LangGraph • Groq • Tavily MCP │
+╰──────────────────────────────────────────╯
+Commands:  /quit  /new  /history  /threads  /switch <id>  /mode 
+
+Mode: API client → http://localhost:8000
+
+You ▸ What are the latest development at Tesla?
+Processing…
+  research_agent: content='📊 Research completed (confidence: 8.0/10). Found 3 sources.' additional_kwargs={} 
+response_metadata={} id='9b18061c-111e-485b-bcc9-6f3049b5e292' tool_calls=[] invalid_tool_calls=[]
+  synthesis_agent: content='Tesla’s latest public announcements focus on four major areas: a new high‑performance 
+Model\u202f3 trim that improves acceleration, range and handling; expanded AI and robotics work to enhanc
+╭─────────────────────────────────────────────────── Final Response ───────────────────────────────────────────────────╮
+│ Tesla’s latest public announcements focus on four major areas: a new high‑performance Model 3 trim that improves     │
+│ acceleration, range and handling; expanded AI and robotics work to enhance vehicle autonomy and robot                │
+│ decision‑making; a new line of American‑built solar panels described as a “holy grail” technology that could         │
+│ transform the U.S. rooftop‑to‑road energy market; and continued integration of EVs, home batteries and solar         │
+│ products into a unified clean‑energy ecosystem. These moves underscore Tesla’s strategy to broaden its product       │
+│ portfolio, deepen autonomous capabilities and grow its renewable energy footprint.                                   │
+│                                                                                                                      │
+│ Key Takeaways: • New high‑performance Model 3 trim with better acceleration, range and handling • Scaling AI for     │
+│ vehicle and robot autonomy (vision, planning, decision‑making) • Launch of American‑built solar panels as a          │
+│ potential market‑shaping technology • Emphasis on a cohesive EV‑battery‑solar ecosystem                              │
+╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+
+You ▸ What about their competitors?
+Processing…
+  research_agent: content='📊 Research completed (confidence: 8.0/10). Found 3 sources.' additional_kwargs={} 
+response_metadata={} id='c9f2535d-78ea-4c12-94cc-905677d7f2b4' tool_calls=[] invalid_tool_calls=[]
+  synthesis_agent: content='Tesla faces intense competition across its core segments. In the EV market, rivals such as 
+GM (Bolt, Ultium lineup), Ford (Mustang Mach‑E, F‑Series), Volkswagen (ID series), Hyundai/Kia (Ioni
+╭─────────────────────────────────────────────────── Final Response ───────────────────────────────────────────────────╮
+│ Tesla faces intense competition across its core segments. In the EV market, rivals such as GM (Bolt, Ultium lineup), │
+│ Ford (Mustang Mach‑E, F‑Series), Volkswagen (ID series), Hyundai/Kia (Ioniq, EV6), Lucid Motors (Air) and Rivian     │
+│ (R1T/R1S) are rapidly expanding product lines and improving technology. Autonomous driving competitors include       │
+│ Waymo, Cruise, Aurora, and automaker‑specific systems like GM’s Super Cruise and Ford’s BlueCruise. In battery and   │
+│ energy storage, Tesla’s Powerwall, Powerpack and Megapack compete with LG Energy Solution, Panasonic, Samsung SDI,   │
+│ while its Solar Roof faces competition from SunPower, LG Solar, Canadian Solar and traditional roof‑pan installers.  │
+│ Competitors are investing heavily in integrated ecosystems, battery cell production (e.g., GM’s Ultium plant, Ford’s │
+│ partnership with SK On), and autonomous software to close the gap with Tesla. While Tesla remains a market leader in │
+│ EV sales and brand recognition, its competitors are rapidly catching up in technology, scale and product breadth,    │
+│ challenging Tesla’s dominance across all segments.                                                                   │
+│                                                                                                                      │
+│ Key Takeaways: • EV rivals: GM, Ford, VW, Hyundai/Kia, Lucid, Rivian expanding lineup and tech • Autonomous          │
+│ competition: Waymo, Cruise, Aurora, GM Super Cruise, Ford BlueCruise • Battery/energy storage: LG Energy, Panasonic, │
+│ Samsung SDI, SunPower, LG Solar, Canadian Solar • Competitors focus on integrated ecosystems and heavy investment in │
+│ battery cells and autonomy • Tesla still leads in EV sales and brand, but rivals are closing the technology and      │
+│ scale gap                                                                                                            │
+╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+
+You ▸ /new
+New thread: cli_user_5c59bfcb
+
+You ▸ What are the latest development at the company?
+Processing…
+╭──────────────────────────────────────────────── Clarification Needed ────────────────────────────────────────────────╮
+│ Which company are you interested in?                                                                                 │
+╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+Your answer ▸ IBM
+Resuming…
+  clarity_agent: content='🔍 Clarification needed: Which company are you interested in?' additional_kwargs={} 
+response_metadata={} id='6eb50ce1-3dc5-4763-8f28-78c2571a620b' tool_calls=[] invalid_tool_calls=[]
+  clarity_agent: content='IBM' additional_kwargs={} response_metadata={} id='4310a71f-20f8-4734-ba02-0f359536e2ca'
+  research_agent: content='📊 Research completed (confidence: 9.0/10). Found 4 sources.' additional_kwargs={} 
+response_metadata={} id='1d076cee-4d57-4003-9d90-0a5c34c9fdbc' tool_calls=[] invalid_tool_calls=[]
+  synthesis_agent: content='IBM is accelerating its transformation toward a cloud‑centric, AI‑driven, and 
+quantum‑enabled future while reinforcing sustainability and strategic partnerships. The company’s hybrid‑cloud st
+╭─────────────────────────────────────────────────── Final Response ───────────────────────────────────────────────────╮
+│ IBM is accelerating its transformation toward a cloud‑centric, AI‑driven, and quantum‑enabled future while           │
+│ reinforcing sustainability and strategic partnerships. The company’s hybrid‑cloud strategy now tightly integrates    │
+│ Red Hat OpenShift with AI services, launching new tools for data analytics, cybersecurity, and supply‑chain          │
+│ optimization. Quantum milestones include a 127‑qubit processor and public quantum‑ready libraries, coupled with      │
+│ academic and industry collaborations. IBM spun off its Managed Infrastructure Services unit in 2020 to sharpen focus │
+│ on higher‑margin cloud and AI offerings. ESG commitments target carbon neutrality by 2030, backed by AI‑driven       │
+│ energy management in green data centers. Recent partnerships—Ferrari for automotive AI, Pfizer for drug discovery,   │
+│ and a global RFP for education AI—highlight IBM’s industry reach. Product launches such as the Autonomous Storage    │
+│ FlashSystem (Agentic AI) and Deepgram‑powered voice capabilities showcase new AI‑centric solutions. Financially,     │
+│ quarterly earnings show modest revenue growth driven by cloud services, with continued heavy R&D investment.         │
+│                                                                                                                      │
+│ Key Takeaways: • Hybrid cloud strategy now tightly coupled with AI services via Red Hat OpenShift • 127‑qubit        │
+│ quantum processor and public quantum‑ready libraries released • Managed Infrastructure Services unit spun off in     │
+│ 2020 to focus on cloud/AI • Carbon‑neutrality goal by 2030 with AI‑driven energy management • Strategic              │
+│ partnerships: Ferrari (automotive AI), Pfizer (drug discovery), education AI RFP • New AI‑centric products:          │
+│ Autonomous Storage FlashSystem, Deepgram voice integration • Quarterly earnings show modest revenue growth from      │
+│ cloud services, heavy R&D spend                                                                                      │
+╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+
+You ▸ what about the stock prices and status?
+Processing…
+  research_agent: content='📊 Research completed (confidence: 8.0/10). Found 2 sources.' additional_kwargs={} 
+response_metadata={} id='f3c081e6-8d08-4766-94d4-8173d653423b' tool_calls=[] invalid_tool_calls=[]
+  synthesis_agent: content='IBM’s stock closed at $140.12 on February\u202f25\u202f2026, up 0.5\u202f% from the previous
+close. The share price sits within a 52‑week range of $115.30–$152.80, with a market capitalizatio
+╭─────────────────────────────────────────────────── Final Response ───────────────────────────────────────────────────╮
+│ IBM’s stock closed at $140.12 on February 25 2026, up 0.5 % from the previous close. The share price sits within a   │
+│ 52‑week range of $115.30–$152.80, with a market capitalization of roughly $120 billion and a price‑to‑earnings ratio │
+│ of 12.3. The company offers a dividend yield of 4.8 % and trades an average of 4.5 million shares daily. IBM remains │
+│ a blue‑chip, dividend‑paying technology firm with a stable earnings profile; its latest earnings report showed 3.2 % │
+│ year‑over‑year revenue growth driven by hybrid‑cloud and AI services, and its guidance for the next quarter remains  │
+│ positive. Investors often view IBM as a defensive play within the tech sector, seeking income and stability.         │
+│                                                                                                                      │
+│ Key Takeaways: • Price: $140.12 (Feb 25 2026), +0.5 % intraday gain • 52‑week range: $115.30–$152.80 • Market cap:   │
+│ ~$120 B • P/E ratio: 12.3 • Dividend yield: 4.8 % • Avg daily volume: 4.5 M shares • Blue‑chip, dividend‑paying,     │
+│ stable earnings • 3.2 % YoY revenue growth from hybrid‑cloud & AI • Positive guidance for next quarter • Defensive   │
+│ play in tech sector                                                                                                  │
+╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+
+You ▸ /history
+  human: What are the latest development at the company?
+  ai: 🔍 Clarification needed: Which company are you interested in?
+  human: IBM
+  ai: 📊 Research completed (confidence: 9.0/10). Found 4 sources.
+  ai: IBM is accelerating its transformation toward a cloud‑centric, AI‑driven, and quantum‑enabled future while 
+reinforcing s
+  human: What about the stock prices and status
+  human: what about the stock prices and status?
+  ai: 📊 Research completed (confidence: 8.0/10). Found 2 sources.
+  ai: IBM’s stock closed at $140.12 on February 25 2026, up 0.5 % from the previous close. The share price sits within a
+52‑we
+
+You ▸ /threads
+Your threads:
+  1. cli_user_5c59bfcb (active)
+  2. cli_user_0ee0f534
+  3. cli_user_a3eca850
+  4. cli_user_044a7df8
+  5. cli_user_c16bc32c
+  6. cli_user_fbf2fcfe
+  7. cli_user_fac1be3a
+  8. cli_user
+  9. cli_user_6e3cde5f
+
+You ▸ /switch
+Pick a thread:
+  1. cli_user_5c59bfcb (active)
+  2. cli_user_0ee0f534
+  3. cli_user_a3eca850
+  4. cli_user_044a7df8
+  5. cli_user_c16bc32c
+  6. cli_user_fbf2fcfe
+  7. cli_user_fac1be3a
+  8. cli_user
+  9. cli_user_6e3cde5f
+Thread # ▸ 2
+Switched to thread: cli_user_0ee0f534
+
+You ▸ /history
+  human: What are the latest development at Tesla?
+  ai: 📊 Research completed (confidence: 8.0/10). Found 3 sources.
+  ai: Tesla’s latest public announcements focus on four major areas: a new high‑performance Model 3 trim that improves 
+acceler
+  human: What about their competitors?
+  ai: 📊 Research completed (confidence: 8.0/10). Found 3 sources.
+  ai: Tesla faces intense competition across its core segments. In the EV market, rivals such as GM (Bolt, Ultium 
+lineup), For
+
+You ▸ what about the stock prices?
+Processing…
+  research_agent: content='📊 Research completed (confidence: 9.0/10). Found 3 sources.' additional_kwargs={} 
+response_metadata={} id='575e84e6-c6a0-4cb4-bd56-5e577fc2e079' tool_calls=[] invalid_tool_calls=[]
+  synthesis_agent: content='Tesla’s stock closed at **$181.45** on Wednesday, 2026‑02‑23, after opening at $179.20 and 
+trading between a low of $178.50 and a high of $183.10. The 52‑week range sits at $112.30 (low) to $
+╭─────────────────────────────────────────────────── Final Response ───────────────────────────────────────────────────╮
+│ Tesla’s stock closed at $181.45 on Wednesday, 2026‑02‑23, after opening at $179.20 and trading between a low of      │
+│ $178.50 and a high of $183.10. The 52‑week range sits at $112.30 (low) to $210.75 (high), with a market              │
+│ capitalization of roughly $800 billion. The price‑to‑earnings ratio is about 35×, reflecting strong growth           │
+│ expectations. A 30‑day average true range of $4.50 indicates active volatility, driven by earnings releases,         │
+│ regulatory news and macro‑economic data. The recent trend is slightly bullish following a Q4 earnings beat, but the  │
+│ share price remains sensitive to supply‑chain constraints and policy changes. Feel free to ask for more details or   │
+│ the latest updates.                                                                                                  │
+│                                                                                                                      │
+│ Key Takeaways: • Current price: $181.45 • 52‑week high/low: $210.75 / $112.30 • Market cap: ~$800 billion • P/E      │
+│ ratio: ~35× • 30‑day ATR: ~$4.50 • Slightly bullish trend after Q4 earnings beat, but sensitive to supply‑chain and  │
+│ policy changes                                                                                                       │
+╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
